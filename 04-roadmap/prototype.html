@@ -68,7 +68,6 @@
   .issues { margin: 8px 0 0; padding: 8px 10px 8px 26px; background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; font-size: .85rem; }
   .footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); }
   .footer .wrap { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .timer b { font-variant-numeric: tabular-nums; }
   ul.plain { padding-left: 20px; }
   .hidden { display: none; }
 </style>
@@ -83,11 +82,8 @@
 </div>
 <div class="footer hidden" id="footer">
   <div class="wrap">
-    <div class="timer" aria-live="polite">Time on compliance: <b id="elapsed">0:00</b> <span class="muted">· benchmark 14.6 min · target ≤ 6 min</span></div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <span id="blockers" class="muted" aria-live="polite"></span>
-      <button class="primary" id="confirm" type="button" disabled>Confirm &amp; log all checks</button>
-    </div>
+    <span id="blockers" class="muted" aria-live="polite"></span>
+    <button class="primary" id="confirm" type="button" disabled>Confirm &amp; log all checks</button>
   </div>
 </div>
 
@@ -163,10 +159,10 @@ function sourceText(v, k) {
   if (s.status === "stale")   return { flag: true, text: "Dispatch record is from yesterday – not pre-filled" };
   return { flag: false, text: `From ${s.from} · ${s.at}` };
 }
+const needInput = () => state.vehicles.filter(v => issues(v).length).length;
 const prefilledCount = () => state.vehicles.reduce((n, v) => n + FIELDS.filter(f => v.sources[f.k].status === "ok").length, 0);
 const totalFields = () => state.vehicles.length * FIELDS.length;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 // ---- Screens ----
 function stepsHTML() {
@@ -188,7 +184,7 @@ function entryHTML() {
     </div>
     ${state.complianceDone
       ? `<div class="banner ok" role="status">Compliance logged in RouteLogic. Next step: shift handoff.</div>`
-      : `<div class="banner info"><strong>${prefilledCount()} of ${totalFields()} fields pre-filled</strong> from today's dispatch and driver-app data. You only review and fix what's flagged.</div>
+      : `<div class="banner info"><strong>${needInput()} ${needInput() === 1 ? "check needs" : "checks need"} your input.</strong> Everything else is pre-filled from today's dispatch and driver-app records.</div>
          <button class="primary" id="start" type="button">Start compliance checks</button>`}`;
 }
 function cardHTML(v) {
@@ -222,28 +218,19 @@ function checklistHTML() {
 }
 function successHTML() {
   const L = state.logged;
-  const mins = (L.ms / 60000).toFixed(1);
-  return `<div class="banner ok" role="status"><strong>${L.count} of ${L.count} compliance checks logged in RouteLogic.</strong></div>
-    <div class="tiles">
-      <div class="tile"><span class="muted">Time taken</span><b>${fmt(L.ms)}</b><span class="muted">${mins} min vs 14.6-min benchmark</span></div>
-      <div class="tile"><span class="muted">Pre-filled values kept</span><b>${L.prefilledKept} / ${L.total}</b></div>
-      <div class="tile"><span class="muted">Fields you entered or edited</span><b>${L.edited}</b></div>
-    </div>
+  return `<div class="banner ok" role="status"><strong>${L.count} of ${L.count} compliance checks logged in RouteLogic.</strong> Next step: shift handoff.</div>
     <h2>Exceptions logged</h2>
     ${L.exceptions.length ? `<ul class="plain">${L.exceptions.map(e => `<li><strong>${esc(e.id)}</strong>: ${esc(e.what)} — “${esc(e.note)}”</li>`).join("")}</ul>` : `<p class="muted">None.</p>`}
     <button class="primary" id="back" type="button">Back to dispatch</button>`;
 }
 
 // ---- Render + partial updates (keep focus while typing) ----
-let timerId = null;
 function render() {
   const app = document.getElementById("app");
   app.innerHTML = state.screen === "entry" ? entryHTML() : state.screen === "checklist" ? checklistHTML() : successHTML();
   document.getElementById("footer").classList.toggle("hidden", state.screen !== "checklist");
-  clearInterval(timerId);
-  if (state.screen === "checklist") { updateFooter(); timerId = setInterval(tick, 1000); tick(); }
+  if (state.screen === "checklist") updateFooter();
 }
-function tick() { document.getElementById("elapsed").textContent = fmt(Date.now() - state.startedAt); }
 function updateCard(v) {
   const iss = issues(v), ex = exceptions(v);
   const card = document.getElementById(`card-${v.id}`);
@@ -289,12 +276,14 @@ document.addEventListener("change", onEdit);
 document.getElementById("confirm").addEventListener("click", () => {
   if (state.submitting || state.vehicles.some(v => issues(v).length)) return;  // FR5 + FR7 guard
   state.submitting = true; updateFooter();                                     // no duplicate submits
+  // Pilot analytics: recorded for the team's dashboard, never shown to the coordinator.
   const ms = Date.now() - state.startedAt;
   const editedCount = state.vehicles.reduce((n, v) => n + Object.keys(v.edited).length, 0);
   const prefilledKept = state.vehicles.reduce((n, v) => n + FIELDS.filter(f => v.sources[f.k].status === "ok" && !v.edited[f.k]).length, 0);
   const ex = state.vehicles.flatMap(v => exceptions(v).map(what => ({ id: v.id, what, note: v.note.trim() })));
   setState({ screen: "success", complianceDone: true, submitting: false, finishedAt: Date.now(),
-             logged: { count: state.vehicles.length, ms, edited: editedCount, prefilledKept, total: totalFields(), exceptions: ex } });
+             logged: { count: state.vehicles.length, exceptions: ex },
+             analytics: { stepMs: ms, fieldsEdited: editedCount, prefilledKept, totalFields: totalFields() } });
 });
 
 // ---- Theme ----
