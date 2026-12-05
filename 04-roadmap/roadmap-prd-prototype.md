@@ -76,12 +76,106 @@ Across the whole roadmap (Now + Next + Later, 9 rows): 6 Core / 1 Adjacent / 2 E
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**One-Click Compliance Checklist v1 (B1a)** · Author: Me · Status: Draft · Target: High-Fidelity Prototype
 
-_____
+### 1. The big picture
+
+**Vision.** Fleet Coordinators finish daily compliance in RouteLogic by reviewing and confirming pre-filled checks, not retyping dispatch data, so compliance stops being the step where half of them leave the product.
+
+**Press release.**
+
+> *RouteLogic cuts compliance logging from 14.6 minutes to under 6.* Today, Fleet Coordinators spend nearly 5× the benchmark time on compliance checks, re-entering vehicle, driver and route details RouteLogic already has. Only 48% finish in-app; the rest move to spreadsheets and messages, outside the product's compliance controls, and lose 31 minutes a day to workarounds.
+>
+> The One-Click Compliance Checklist pre-fills every check from today's dispatch and driver-app data. Coordinators see where each value came from, fix only what's flagged, and confirm the whole set at once. Anything missing, stale or out of policy is left blank and blocks submission until a person resolves it, so faster never means less accurate. It launches first with our largest account's coordinators.
+
+**Success metrics**
+- **Primary:** in-app compliance completion rate among pilot coordinators, from 48% to 70% (scale at 65% or more). Supporting: median compliance step time from 14.6 to 6 min or less.
+- **Guardrail:** compliance data completeness and accuracy stay at or above baseline (0 pre-filled values that don't match their source record). Manager Reporting CSAT stays at or above 4.3.
+
+### 2. The details
+
+**User stories**
+
+1. **As a** Fleet Coordinator starting the morning dispatch, **I want** today's compliance checks pre-filled from dispatch and driver-app data, **so that** I review instead of retyping and finish compliance in RouteLogic.
+   - Opening the checklist shows every vehicle on today's routes with driver, licence expiry, hours on duty, route, stop count and pre-trip result filled wherever the source data exists.
+   - Each pre-filled field shows its source and time (for example, "From dispatch · 07:42").
+   - A clean set of 5 vehicles can be confirmed in one action.
+2. **As a** Fleet Coordinator, **I want** missing, stale or out-of-policy data flagged before I submit, **so that** I never log a wrong compliance record.
+   - A field whose source is missing or older than today is left blank and labelled with the reason.
+   - Hours on duty over 11, a failed pre-trip inspection or an expired licence each require an exception note.
+   - The confirm button stays disabled, and names the checks that need attention, until every issue is resolved.
+3. **As a** Fleet Manager who relies on compliance reports, **I want** every check logged in RouteLogic to be complete and traceable, **so that** my reports stay trustworthy.
+   - Every submitted check stores which fields were pre-filled and which a coordinator edited.
+   - Exceptions are logged with the coordinator's note and can't be cleared automatically.
+
+**Screens to build**
+
+| # | Screen | UI elements |
+|---|---|---|
+| 1 | **Entry point: Today's dispatch** | Date header; workflow progress strip (Load fleet ✓ → Assign routes ✓ → **Compliance** → Handoff → Report); tiles for routes assigned (5/5) and compliance checks pending (0/5 done); banner "27 of 30 fields pre-filled from today's data"; primary button **Start compliance checks**. |
+| 2 | **Feature core: Pre-filled checklist** | One card per vehicle with status badge (Ready / Needs attention); 6 fields per card (driver, licence valid until, hours on duty, route, stops, pre-trip inspection) with source stamp or flag; inline editing; exception note field when required; sticky footer with elapsed timer vs 14.6-min benchmark and 6-min target, count of checks needing attention, and **Confirm & log all checks** button. |
+| 3 | **Success: Checks logged** | Confirmation "5 of 5 compliance checks logged in RouteLogic"; time taken vs 14.6-min benchmark; pre-filled vs edited field counts; list of exceptions with notes; button **Back to dispatch** (compliance step now shows ✓). |
+
+**Functional requirements** (from Must have)
+
+1. **FR1 (M1):** Pre-fill driver, licence expiry, hours on duty, route, stop count and pre-trip result for every vehicle on today's routes from same-day dispatch and driver-app records. Target: at least 85% of fields pre-filled on a typical day.
+2. **FR2 (M1):** Show a source stamp (system and time) on every pre-filled field. Change it to "Edited by you" when a coordinator changes the value.
+3. **FR3 (M2):** One action confirms and logs all checks on the screen. No per-vehicle submit is required.
+4. **FR4 (M3):** Never pre-fill from a missing source or a record dated before today. Leave the field blank and show the reason.
+5. **FR5 (M4):** Block submission while any required field is empty or any exception lacks a note. The button text states how many checks need attention.
+6. **FR6 (M4):** Require an exception note when hours on duty exceed 11, the pre-trip inspection is "Fail" or the licence expired before today.
+7. **FR7 (M5):** On confirm, mark every check complete in RouteLogic in under 2 seconds and show the success screen. A repeat click must not create duplicate records.
+
+**Smart behaviors**
+
+| Situation (If) | Outcome (Then) |
+|---|---|
+| Source value exists and is dated today | Pre-fill it and show "From dispatch · HH:MM" or "From driver app · HH:MM". |
+| Source value is missing (for example, driver hasn't submitted the pre-trip) | Leave blank, flag "Missing from driver app – enter manually", mark the card Needs attention. |
+| Source record is older than today | Leave blank, flag "Dispatch record is from yesterday – not pre-filled". |
+| Hours on duty > 11 | Flag "Over 11-hour limit" and require an exception note. |
+| Pre-trip inspection = Fail | Require an exception note before submit. |
+| Licence expiry < today | Flag "Licence expired" and require an exception note. |
+| Coordinator edits a pre-filled value | Replace the source stamp with "Edited by you" and re-run the rules for that card. |
+| Every card is Ready | Enable **Confirm & log all checks**. |
+
+**Technical constraints (what not to build)**
+- No external APIs or live integrations. The prototype uses hard-coded mock dispatch and driver-app data for 5 vehicles.
+- No login, roles or permissions.
+- State lives in memory only (one state object, the `useState` equivalent). No database, local storage or backend.
+- One self-contained HTML file with inline CSS and JS and no libraries.
+
+### 3. The logistics
+
+**Features out** (from Won't have)
+- All check types and accounts (B1 full rollout, in Next).
+- AI-generated answers for free-text or judgment checks.
+- Mobile layout (B4, cut).
+- Audit trail export (B9, in Later).
+- Driver-side compliance input or alerts (B6, in Next).
+- Any change to manager reports or the reporting data model.
+
+**Edge cases**
+- **No vehicles on today's routes:** show "No compliance checks due today" instead of an empty form.
+- **Every field flagged** (dispatch sync failed): show a banner saying pre-fill is unavailable and fall back to a blank form, still in-app.
+- **Coordinator clears a pre-filled value:** the field becomes required and the card returns to Needs attention.
+- **Invalid entry** (hours not between 0 and 24, stops not a whole number): inline error, submission blocked.
+- **Double click on confirm:** one set of records is logged; the button disables after the first click.
+- **Safety and hallucination guard:** the checklist only copies values that exist in a same-day source record. It never infers, estimates or generates a value, and it never clears an exception on its own. Any gap becomes a blank, flagged field a person must fill.
+
+**Decision log**
+1. **No AI-filled answers in v1.** AI could fill free-text and judgment fields, but a plausible wrong value breaks the accuracy guardrail and the trust managers place in compliance reports. v1 copies verified source data only.
+2. **Pilot only, top recurring check types only.** Covering every check type and account wouldn't fit 3 engineers in 4 weeks. Proving a lift from 48% toward 65% on one account comes first; B1 scales it.
+
+**Evals**
+1. **Pre-fill accuracy:** 100% of pre-filled values match their source record across a 50-check test set, with 0 invented values.
+2. **Time on task:** median time to confirm a 5-vehicle set is 6 min or less in pilot usability tests, against the 14.6-min baseline.
+3. **Safety triggers:** 100% of seeded missing, stale, over-hours, failed-inspection and expired-licence cases are flagged and block submission until resolved.
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+**Prototype:** [`04-roadmap/prototype.html`](prototype.html) (single file, open it in any browser)
+
+Demonstrates the B1a core flow: a coordinator opens today's dispatch, sees 27 of 30 compliance fields pre-filled with their sources, fixes the 3 flagged checks (missing pre-trip, stale route, over-hours exception), and confirms all 5 checks in one action, with the timer comparing time on task against the 14.6-min benchmark.
