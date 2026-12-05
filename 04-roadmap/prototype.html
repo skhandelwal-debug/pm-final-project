@@ -134,7 +134,7 @@ function fieldError(v, k) {
   const val = v.values[k];
   if (isBlank(val)) return "Required";
   if (k === "hours") { const n = Number(val); if (!(n >= 0 && n <= 24)) return "Enter hours between 0 and 24"; }
-  if (k === "stops") { const n = Number(val); if (!Number.isInteger(n) || n < 0) return "Enter a whole number"; }
+  if (k === "stops") { const n = Number(val); if (n < 0) return "can't be negative"; if (!Number.isInteger(n)) return "enter a whole number (0 or more)"; }
   return null;
 }
 function exceptions(v) {
@@ -196,7 +196,7 @@ function cardHTML(v) {
     const val = esc(v.values[f.k]);
     const control = f.type === "select"
       ? `<select id="${id}" data-v="${v.id}" data-f="${f.k}">${f.opts.map(o => `<option value="${o}" ${o === v.values[f.k] ? "selected" : ""}>${o || "Select…"}</option>`).join("")}</select>`
-      : `<input id="${id}" data-v="${v.id}" data-f="${f.k}" type="${f.type}" value="${val}" ${f.type === "number" ? 'step="any"' : ""}>`;
+      : `<input id="${id}" data-v="${v.id}" data-f="${f.k}" type="${f.type}" value="${val}" ${f.k === "stops" ? 'min="0" step="1" inputmode="numeric"' : f.k === "hours" ? 'min="0" max="24" step="any" inputmode="decimal"' : ""}>`;
     return `<div class="field ${s.flag && !v.edited[f.k] && isBlank(v.values[f.k]) ? "flag" : ""}" data-field="${id}">
       <label for="${id}">${f.label}</label>${control}<div class="src" id="${id}-src">${esc(s.text)}</div></div>`;
   }).join("");
@@ -271,6 +271,13 @@ function onEdit(e) {
   else { v.values[k] = el.value; v.edited[k] = true; }
   updateCard(v); updateFooter();
 }
+// Number fields: stops are whole numbers ≥ 0, hours are ≥ 0. Block sign, exponent and (for stops) decimal keys.
+document.addEventListener("keydown", e => {
+  const k = e.target.dataset && e.target.dataset.f;
+  if (k !== "stops" && k !== "hours") return;
+  const blocked = k === "stops" ? ["-", "+", "e", "E", ".", ","] : ["-", "+", "e", "E"];
+  if (blocked.includes(e.key)) e.preventDefault();
+});
 document.addEventListener("input", onEdit);
 document.addEventListener("change", onEdit);
 document.getElementById("confirm").addEventListener("click", () => {
