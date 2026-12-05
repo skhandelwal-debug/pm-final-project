@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic · One-Click Compliance Checklist (prototype)</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --border: #d4d4d0;
+    --text: #1a1a1a; --muted: #4a4a4a;
+    --btn-bg: #1d4ed8; --btn-fg: #ffffff;
+    --off-bg: #e5e5e1; --off-fg: #3a3a3a;
+    --ok-bg: #dcfce7; --ok-fg: #14532d;
+    --warn-bg: #ffedd5; --warn-fg: #7c2d12;
+    --info-bg: #dbeafe; --info-fg: #1e3a8a;
+    --focus: #1d4ed8;
+  }
+  [data-theme="dark"] {
+    --bg: #121417; --surface: #1c1f24; --border: #3a3f47;
+    --text: #ececec; --muted: #b8bcc4;
+    --btn-bg: #93c5fd; --btn-fg: #0b1220;
+    --off-bg: #2c3038; --off-fg: #c9ccd2;
+    --ok-bg: #14532d; --ok-fg: #dcfce7;
+    --warn-bg: #431407; --warn-fg: #fed7aa;
+    --info-bg: #1e3a5f; --info-fg: #dbeafe;
+    --focus: #93c5fd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.45; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 20px 110px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .brand { font-weight: 700; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  .muted { color: var(--muted); }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; }
+  .primary { background: var(--btn-bg); color: var(--btn-fg); border: 0; border-radius: 8px; padding: 12px 18px; font-weight: 600; }
+  .primary:disabled { background: var(--off-bg); color: var(--off-fg); cursor: not-allowed; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 16px 0; font-size: .85rem; }
+  .steps li { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+  .steps li.done { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
+  .steps li.current { background: var(--info-bg); color: var(--info-fg); border-color: transparent; font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .tile b { display: block; font-size: 1.5rem; }
+  .banner { border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+  .banner.info { background: var(--info-bg); color: var(--info-fg); }
+  .banner.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .card.attention { border-left: 5px solid var(--warn-fg); }
+  .card.ready { border-left: 5px solid var(--ok-fg); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .badge { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+  .badge.ready { background: var(--ok-bg); color: var(--ok-fg); }
+  .badge.attention { background: var(--warn-bg); color: var(--warn-fg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+  label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 3px; }
+  input, select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg);
+                            border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; }
+  .field.flag input, .field.flag select { border-color: var(--warn-fg); border-width: 2px; }
+  .src { font-size: .76rem; margin-top: 3px; color: var(--muted); }
+  .field.flag .src { color: var(--warn-fg); font-weight: 600; }
+  .note { margin-top: 10px; }
+  .issues { margin: 8px 0 0; padding: 8px 10px 8px 26px; background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; font-size: .85rem; }
+  .footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); }
+  .footer .wrap { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .timer b { font-variant-numeric: tabular-nums; }
+  ul.plain { padding-left: 20px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">RouteLogic <span>· Velocity pilot · prototype</span></div>
+    <button class="ghost" id="themeToggle" type="button">Dark theme</button>
+  </div>
+  <main id="app"></main>
+</div>
+<div class="footer hidden" id="footer">
+  <div class="wrap">
+    <div class="timer" aria-live="polite">Time on compliance: <b id="elapsed">0:00</b> <span class="muted">· benchmark 14.6 min · target ≤ 6 min</span></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span id="blockers" class="muted" aria-live="polite"></span>
+      <button class="primary" id="confirm" type="button" disabled>Confirm &amp; log all checks</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- Mock data (no external APIs). TODAY is fixed so the demo is repeatable. ----
+const TODAY = "2026-12-07";
+const HOURS_LIMIT = 11;
+const FIELDS = [
+  { k: "driver",  label: "Driver",               type: "text" },
+  { k: "licence", label: "Licence valid until",  type: "date" },
+  { k: "hours",   label: "Hours on duty (24h)",  type: "number" },
+  { k: "route",   label: "Route",                type: "text" },
+  { k: "stops",   label: "Stops",                type: "number" },
+  { k: "pretrip", label: "Pre-trip inspection",  type: "select", opts: ["", "Pass", "Fail"] }
+];
+// source: { status: "ok" | "missing" | "stale", from, at }
+function src(from, at) { return { status: "ok", from, at }; }
+const SEED = [
+  { id: "V-101", plate: "TX 4821", values: { driver: "Maria Lopez", licence: "2027-08-14", hours: "6.5", route: "R-12 North loop", stops: "18", pretrip: "Pass" },
+    sources: { driver: src("dispatch", "07:42"), licence: src("dispatch", "07:42"), hours: src("dispatch", "07:42"), route: src("dispatch", "07:42"), stops: src("dispatch", "07:42"), pretrip: src("driver app", "06:58") } },
+  { id: "V-104", plate: "TX 7710", values: { driver: "Dev Patel", licence: "2028-02-01", hours: "4", route: "R-03 Airport", stops: "22", pretrip: "" },
+    sources: { driver: src("dispatch", "07:42"), licence: src("dispatch", "07:42"), hours: src("dispatch", "07:42"), route: src("dispatch", "07:42"), stops: src("dispatch", "07:42"), pretrip: { status: "missing" } } },
+  { id: "V-107", plate: "TX 3304", values: { driver: "Sam Okafor", licence: "2027-03-30", hours: "11.5", route: "R-07 Downtown", stops: "31", pretrip: "Pass" },
+    sources: { driver: src("dispatch", "07:42"), licence: src("dispatch", "07:42"), hours: src("dispatch", "07:42"), route: src("dispatch", "07:42"), stops: src("dispatch", "07:42"), pretrip: src("driver app", "07:05") } },
+  { id: "V-110", plate: "TX 9152", values: { driver: "Lena Fischer", licence: "2026-12-20", hours: "3", route: "", stops: "", pretrip: "Pass" },
+    sources: { driver: src("dispatch", "07:42"), licence: src("dispatch", "07:42"), hours: src("dispatch", "07:42"), route: { status: "stale" }, stops: { status: "stale" }, pretrip: src("driver app", "07:11") } },
+  { id: "V-112", plate: "TX 2046", values: { driver: "Ahmed Khan", licence: "2029-05-09", hours: "7", route: "R-15 Industrial park", stops: "14", pretrip: "Pass" },
+    sources: { driver: src("dispatch", "07:42"), licence: src("dispatch", "07:42"), hours: src("dispatch", "07:42"), route: src("dispatch", "07:42"), stops: src("dispatch", "07:42"), pretrip: src("driver app", "06:47") } }
+];
+
+// ---- Single in-memory state object (useState equivalent) ----
+let state;
+function initialState() {
+  return {
+    screen: "entry",            // entry | checklist | success
+    complianceDone: false,
+    startedAt: null, finishedAt: null,
+    vehicles: SEED.map(v => ({ id: v.id, plate: v.plate, values: { ...v.values },
+      sources: JSON.parse(JSON.stringify(v.sources)), edited: {}, note: "" })),
+    logged: null, submitting: false
+  };
+}
+function setState(patch) { state = { ...state, ...patch }; render(); }
+
+// ---- Rules (Smart behaviors) ----
+const isBlank = s => String(s ?? "").trim() === "";
+function fieldError(v, k) {
+  const val = v.values[k];
+  if (isBlank(val)) return "Required";
+  if (k === "hours") { const n = Number(val); if (!(n >= 0 && n <= 24)) return "Enter hours between 0 and 24"; }
+  if (k === "stops") { const n = Number(val); if (!Number.isInteger(n) || n < 0) return "Enter a whole number"; }
+  return null;
+}
+function exceptions(v) {
+  const out = [];
+  const h = Number(v.values.hours);
+  if (!isBlank(v.values.hours) && h > HOURS_LIMIT) out.push(`Over ${HOURS_LIMIT}-hour limit (${v.values.hours} h)`);
+  if (v.values.pretrip === "Fail") out.push("Pre-trip inspection failed");
+  if (!isBlank(v.values.licence) && v.values.licence < TODAY) out.push("Licence expired");
+  return out;
+}
+function issues(v) {
+  const list = [];
+  for (const f of FIELDS) { const e = fieldError(v, f.k); if (e) list.push(`${f.label}: ${e === "Required" ? "needs input" : e}`); }
+  const ex = exceptions(v);
+  if (ex.length && isBlank(v.note)) list.push(`${ex.join("; ")}: add an exception note`);
+  return list;
+}
+function sourceText(v, k) {
+  if (v.edited[k]) return { flag: false, text: "Edited by you" };
+  const s = v.sources[k];
+  if (s.status === "missing") return { flag: true, text: "Missing from driver app – enter manually" };
+  if (s.status === "stale")   return { flag: true, text: "Dispatch record is from yesterday – not pre-filled" };
+  return { flag: false, text: `From ${s.from} · ${s.at}` };
+}
+const prefilledCount = () => state.vehicles.reduce((n, v) => n + FIELDS.filter(f => v.sources[f.k].status === "ok").length, 0);
+const totalFields = () => state.vehicles.length * FIELDS.length;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+// ---- Screens ----
+function stepsHTML() {
+  const steps = ["Load fleet", "Assign routes", "Compliance", "Handoff", "Report"];
+  return `<ol class="steps" aria-label="Dispatch workflow progress">${steps.map((s, i) => {
+    const done = i < 2 || (i === 2 && state.complianceDone);
+    const cur = i === 2 && !state.complianceDone;
+    return `<li class="${done ? "done" : cur ? "current" : ""}">${done ? "✓ " : ""}${s}</li>`;
+  }).join("")}</ol>`;
+}
+function entryHTML() {
+  const n = state.vehicles.length;
+  return `<h1>Today's dispatch · Mon 7 Dec</h1>
+    <p class="muted">Fleet Coordinator · North depot</p>
+    ${stepsHTML()}
+    <div class="tiles">
+      <div class="tile"><span class="muted">Routes assigned</span><b>${n} / ${n}</b></div>
+      <div class="tile"><span class="muted">Compliance checks</span><b>${state.complianceDone ? n : 0} / ${n} done</b></div>
+    </div>
+    ${state.complianceDone
+      ? `<div class="banner ok" role="status">Compliance logged in RouteLogic. Next step: shift handoff.</div>`
+      : `<div class="banner info"><strong>${prefilledCount()} of ${totalFields()} fields pre-filled</strong> from today's dispatch and driver-app data. You only review and fix what's flagged.</div>
+         <button class="primary" id="start" type="button">Start compliance checks</button>`}`;
+}
+function cardHTML(v) {
+  const iss = issues(v);
+  const ex = exceptions(v);
+  const fields = FIELDS.map(f => {
+    const s = sourceText(v, f.k);
+    const id = `${v.id}-${f.k}`;
+    const val = esc(v.values[f.k]);
+    const control = f.type === "select"
+      ? `<select id="${id}" data-v="${v.id}" data-f="${f.k}">${f.opts.map(o => `<option value="${o}" ${o === v.values[f.k] ? "selected" : ""}>${o || "Select…"}</option>`).join("")}</select>`
+      : `<input id="${id}" data-v="${v.id}" data-f="${f.k}" type="${f.type}" value="${val}" ${f.type === "number" ? 'step="any"' : ""}>`;
+    return `<div class="field ${s.flag && !v.edited[f.k] && isBlank(v.values[f.k]) ? "flag" : ""}" data-field="${id}">
+      <label for="${id}">${f.label}</label>${control}<div class="src" id="${id}-src">${esc(s.text)}</div></div>`;
+  }).join("");
+  return `<section class="card ${iss.length ? "attention" : "ready"}" id="card-${v.id}" aria-labelledby="h-${v.id}">
+    <div class="card-head"><h2 id="h-${v.id}">${v.id} <span class="muted" style="font-weight:400">· ${v.plate}</span></h2>
+      <span class="badge ${iss.length ? "attention" : "ready"}" id="badge-${v.id}">${iss.length ? "Needs attention" : "Ready"}</span></div>
+    <div class="grid">${fields}</div>
+    <div class="note ${ex.length ? "" : "hidden"}" id="note-wrap-${v.id}">
+      <label for="note-${v.id}">Exception note (required)</label>
+      <textarea id="note-${v.id}" data-v="${v.id}" data-f="__note" rows="2" placeholder="What was done about this exception?">${esc(v.note)}</textarea>
+    </div>
+    <ul class="issues ${iss.length ? "" : "hidden"}" id="issues-${v.id}">${iss.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+  </section>`;
+}
+function checklistHTML() {
+  return `<h1>Compliance checks · ${state.vehicles.length} vehicles</h1>
+    <p class="muted">Pre-filled from today's records. Fix the flagged fields, then confirm everything at once.</p>
+    ${state.vehicles.map(cardHTML).join("")}`;
+}
+function successHTML() {
+  const L = state.logged;
+  const mins = (L.ms / 60000).toFixed(1);
+  return `<div class="banner ok" role="status"><strong>${L.count} of ${L.count} compliance checks logged in RouteLogic.</strong></div>
+    <div class="tiles">
+      <div class="tile"><span class="muted">Time taken</span><b>${fmt(L.ms)}</b><span class="muted">${mins} min vs 14.6-min benchmark</span></div>
+      <div class="tile"><span class="muted">Pre-filled values kept</span><b>${L.prefilledKept} / ${L.total}</b></div>
+      <div class="tile"><span class="muted">Fields you entered or edited</span><b>${L.edited}</b></div>
+    </div>
+    <h2>Exceptions logged</h2>
+    ${L.exceptions.length ? `<ul class="plain">${L.exceptions.map(e => `<li><strong>${esc(e.id)}</strong>: ${esc(e.what)} — “${esc(e.note)}”</li>`).join("")}</ul>` : `<p class="muted">None.</p>`}
+    <button class="primary" id="back" type="button">Back to dispatch</button>`;
+}
+
+// ---- Render + partial updates (keep focus while typing) ----
+let timerId = null;
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = state.screen === "entry" ? entryHTML() : state.screen === "checklist" ? checklistHTML() : successHTML();
+  document.getElementById("footer").classList.toggle("hidden", state.screen !== "checklist");
+  clearInterval(timerId);
+  if (state.screen === "checklist") { updateFooter(); timerId = setInterval(tick, 1000); tick(); }
+}
+function tick() { document.getElementById("elapsed").textContent = fmt(Date.now() - state.startedAt); }
+function updateCard(v) {
+  const iss = issues(v), ex = exceptions(v);
+  const card = document.getElementById(`card-${v.id}`);
+  card.className = `card ${iss.length ? "attention" : "ready"}`;
+  const badge = document.getElementById(`badge-${v.id}`);
+  badge.className = `badge ${iss.length ? "attention" : "ready"}`;
+  badge.textContent = iss.length ? "Needs attention" : "Ready";
+  for (const f of FIELDS) {
+    const id = `${v.id}-${f.k}`, s = sourceText(v, f.k);
+    document.getElementById(`${id}-src`).textContent = s.text;
+    document.querySelector(`[data-field="${id}"]`).classList.toggle("flag", s.flag && !v.edited[f.k] && isBlank(v.values[f.k]));
+  }
+  document.getElementById(`note-wrap-${v.id}`).classList.toggle("hidden", !ex.length);
+  const ul = document.getElementById(`issues-${v.id}`);
+  ul.classList.toggle("hidden", !iss.length);
+  ul.innerHTML = iss.map(i => `<li>${esc(i)}</li>`).join("");
+}
+function updateFooter() {
+  const blocked = state.vehicles.filter(v => issues(v).length);
+  const btn = document.getElementById("confirm");
+  btn.disabled = blocked.length > 0 || state.submitting;
+  btn.textContent = `Confirm & log all ${state.vehicles.length} checks`;
+  document.getElementById("blockers").textContent = blocked.length
+    ? `${blocked.length} ${blocked.length > 1 ? "checks need" : "check needs"} attention: ${blocked.map(v => v.id).join(", ")}`
+    : "All checks ready";
+}
+
+// ---- Events ----
+document.addEventListener("click", e => {
+  if (e.target.id === "start") setState({ screen: "checklist", startedAt: Date.now() });
+  if (e.target.id === "back") setState({ screen: "entry" });
+});
+function onEdit(e) {
+  const el = e.target, vid = el.dataset.v, k = el.dataset.f;
+  if (!vid) return;
+  const v = state.vehicles.find(x => x.id === vid);
+  if (k === "__note") v.note = el.value;
+  else { v.values[k] = el.value; v.edited[k] = true; }
+  updateCard(v); updateFooter();
+}
+document.addEventListener("input", onEdit);
+document.addEventListener("change", onEdit);
+document.getElementById("confirm").addEventListener("click", () => {
+  if (state.submitting || state.vehicles.some(v => issues(v).length)) return;  // FR5 + FR7 guard
+  state.submitting = true; updateFooter();                                     // no duplicate submits
+  const ms = Date.now() - state.startedAt;
+  const editedCount = state.vehicles.reduce((n, v) => n + Object.keys(v.edited).length, 0);
+  const prefilledKept = state.vehicles.reduce((n, v) => n + FIELDS.filter(f => v.sources[f.k].status === "ok" && !v.edited[f.k]).length, 0);
+  const ex = state.vehicles.flatMap(v => exceptions(v).map(what => ({ id: v.id, what, note: v.note.trim() })));
+  setState({ screen: "success", complianceDone: true, submitting: false, finishedAt: Date.now(),
+             logged: { count: state.vehicles.length, ms, edited: editedCount, prefilledKept, total: totalFields(), exceptions: ex } });
+});
+
+// ---- Theme ----
+const toggle = document.getElementById("themeToggle");
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  toggle.textContent = t === "dark" ? "Light theme" : "Dark theme";
+  toggle.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+}
+toggle.addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+setTheme(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+state = initialState();
+render();
+</script>
+</body>
+</html>
