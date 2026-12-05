@@ -38,7 +38,7 @@ _This cycle (4 weeks, 4 engineers). One major project v1 plus one quick win, bot
 | ID | What ships | Team | Done when |
 |---|---|---|---|
 | B1a | Pre-filled compliance form for the top recurring check types: vehicle, driver and route fields auto-filled from dispatch data, so the coordinator reviews and confirms instead of typing. Released behind a flag to the largest account's coordinators. | 3 engineers, weeks 1–4 | End of week 4: live for at least 30 pilot coordinators, median compliance step time ≤ 6 min in internal testing, and required-field validation shows completeness at or above baseline. |
-| B5 | Progress indicator across the 5 dispatch steps (load fleet → assign routes → compliance → handoff → report), with an event logged at each step. | 1 engineer, weeks 1–2 | End of week 2: visible on every step for all coordinators, and per-step completion events flowing into the funnel dashboard so we can measure B1a's lift. |
+| B5 | Progress indicator across the 5 dispatch steps (load fleet → assign routes → compliance → handoff → report), with an event logged at each step. | 1 engineer, weeks 1–2; same engineer scopes B6 in weeks 3–4 | End of week 2: visible on every step for all coordinators, and per-step completion events flowing into the funnel dashboard so we can measure B1a's lift. End of week 4: B6 scope ready (push setup and driver-app changes), so it can ship first next cycle. |
 
 ### Next
 
@@ -48,7 +48,7 @@ _Next one to two cycles, scoped but not started._
 |---|---|---|
 | B1 | One-Click Compliance Checklist (full rollout) | Extend pre-fill to all check types and accounts after the pilot clears ≥ 65% completion and the guardrails hold. |
 | B3 | Shift Handoff Wizard | Guided handoff that carries open stops and compliance status to the next coordinator, targeting the 31% handoff completion. |
-| B6 | Driver Alert Notifications | Push route changes and compliance flags to the driver app in under 2 min, replacing WhatsApp check-ins. |
+| B6 | Driver Alert Notifications | First to ship next cycle, scoped during Now weeks 3–4. Push route changes and compliance flags to the driver app in under 2 min, replacing WhatsApp check-ins. |
 
 ### Later
 
