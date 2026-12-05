@@ -112,11 +112,11 @@ Across the whole roadmap (Now + Next + Later, 9 rows): 6 Core / 1 Adjacent / 2 E
 
 | # | Screen | UI elements |
 |---|---|---|
-| 1 | **Entry point: Today's dispatch** | Date header; workflow progress strip (Load fleet ✓ → Assign routes ✓ → **Compliance** → Handoff → Report); tiles for routes assigned (5/5) and compliance checks pending (0/5 done); banner "27 of 30 fields pre-filled from today's data"; primary button **Start compliance checks**. |
-| 2 | **Feature core: Pre-filled checklist** | One card per vehicle with status badge (Ready / Needs attention); 6 fields per card (driver, licence valid until, hours on duty, route, stops, pre-trip inspection) with source stamp or flag; inline editing; exception note field when required; sticky footer with elapsed timer vs 14.6-min benchmark and 6-min target, count of checks needing attention, and **Confirm & log all checks** button. |
-| 3 | **Success: Checks logged** | Confirmation "5 of 5 compliance checks logged in RouteLogic"; time taken vs 14.6-min benchmark; pre-filled vs edited field counts; list of exceptions with notes; button **Back to dispatch** (compliance step now shows ✓). |
+| 1 | **Entry point: Today's dispatch** | Date header; workflow progress strip (Load fleet ✓ → Assign routes ✓ → **Compliance** → Handoff → Report); tiles for routes assigned (5/5) and compliance checks pending (0/5 done); banner "3 checks need your input. Everything else is pre-filled from today's dispatch and driver-app records."; primary button **Start compliance checks**. |
+| 2 | **Feature core: Pre-filled checklist** | One card per vehicle with status badge (Ready / Needs attention); 6 fields per card (driver, licence valid until, hours on duty, route, stops, pre-trip inspection) with source stamp or flag; inline editing; exception note field when required; sticky footer with the count of checks needing attention (by vehicle ID) and the **Confirm & log all checks** button. No timer or performance figures on screen. |
+| 3 | **Success: Checks logged** | Confirmation "5 of 5 compliance checks logged in RouteLogic. Next step: shift handoff."; list of exceptions with notes; button **Back to dispatch** (compliance step now shows ✓). |
 
-**Functional requirements** (from Must have)
+**Functional requirements** (FR1–FR7 from Must have; FR8 from Should have S1, for pilot measurement)
 
 1. **FR1 (M1):** Pre-fill driver, licence expiry, hours on duty, route, stop count and pre-trip result for every vehicle on today's routes from same-day dispatch and driver-app records. Target: at least 85% of fields pre-filled on a typical day.
 2. **FR2 (M1):** Show a source stamp (system and time) on every pre-filled field. Change it to "Edited by you" when a coordinator changes the value.
@@ -125,6 +125,7 @@ Across the whole roadmap (Now + Next + Later, 9 rows): 6 Core / 1 Adjacent / 2 E
 5. **FR5 (M4):** Block submission while any required field is empty or any exception lacks a note. The button text states how many checks need attention.
 6. **FR6 (M4):** Require an exception note when hours on duty exceed 11, the pre-trip inspection is "Fail" or the licence expired before today.
 7. **FR7 (M5):** On confirm, mark every check complete in RouteLogic in under 2 seconds and show the success screen. A repeat click must not create duplicate records.
+8. **FR8 (S1):** Log start and submit timestamps, pre-filled vs edited field counts and exceptions for every check, for the pilot dashboard only. None of these figures are shown to the coordinator; step time and completion are reviewed by the team across the operation.
 
 **Smart behaviors**
 
@@ -178,4 +179,4 @@ _A visual or interactive model of your proposed solution._
 
 **Prototype:** [`04-roadmap/prototype.html`](prototype.html) (single file, open it in any browser)
 
-Demonstrates the B1a core flow: a coordinator opens today's dispatch, sees 27 of 30 compliance fields pre-filled with their sources, fixes the 3 flagged checks (missing pre-trip, stale route, over-hours exception), and confirms all 5 checks in one action, with the timer comparing time on task against the 14.6-min benchmark.
+Demonstrates the B1a core flow: a coordinator opens today's dispatch, sees that 3 checks need input and everything else is pre-filled with its source, fixes the 3 flagged checks (missing pre-trip, stale route, over-hours exception), and confirms all 5 checks in one action. Step time and field counts are logged silently for the pilot dashboard, not shown to the coordinator.
