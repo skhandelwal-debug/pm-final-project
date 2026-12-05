@@ -160,7 +160,7 @@ Across the whole roadmap (Now + Next + Later, 9 rows): 6 Core / 1 Adjacent / 2 E
 - **No vehicles on today's routes:** show "No compliance checks due today" instead of an empty form.
 - **Every field flagged** (dispatch sync failed): show a banner saying pre-fill is unavailable and fall back to a blank form, still in-app.
 - **Coordinator clears a pre-filled value:** the field becomes required and the card returns to Needs attention.
-- **Invalid entry** (hours not between 0 and 24, stops not a whole number): inline error, submission blocked.
+- **Invalid entry** (hours not between 0 and 24, stops negative or not a whole number): the field blocks minus signs and, for stops, decimals; any invalid value that still gets in shows an inline error and blocks submission.
 - **Double click on confirm:** one set of records is logged; the button disables after the first click.
 - **Safety and hallucination guard:** the checklist only copies values that exist in a same-day source record. It never infers, estimates or generates a value, and it never clears an exception on its own. Any gap becomes a blank, flagged field a person must fill.
 
