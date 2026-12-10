@@ -52,5 +52,8 @@ Guardrail: compliance data accuracy no more than 1 pt below control, with 0 pre-
 
 | KPI | Baseline | Target | Measurement window |
 |---|---|---|---|
-| _____ | _____ | _____ | _____ |
-| _____ | _____ | _____ | _____ |
+| In-app compliance completion rate (primary) | 48% of coordinator-days | 60% or more to ship (+12 pts); 70% goal, scale at 65% | Weeks 3–6 (4 weeks after a 2-week ramp), read in week 7 |
+| Median compliance step time (supporting) | 14.6 min | 6 min or less | Weeks 3–6 |
+| Compliance data completeness and accuracy (guardrail) | Control arm | No more than 1 pt below control; 0 pre-filled values that don't match their source | Checked daily, weeks 1–6 |
+| Exceptions logged per 100 checks (guardrail) | Control arm | No more than 20% below control | Checked daily, weeks 1–6 |
+| Manager Reporting CSAT (guardrail) | 4.5 | 4.3 or higher | End of pilot (week 7) |

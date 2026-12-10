@@ -20,4 +20,4 @@ _____
 
 _Your main "aha" moment during the project process._
 
-_____
+When my working doc became the GitHub deliverable using Claude in a couple of prompts and clicks.

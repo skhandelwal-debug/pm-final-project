@@ -3,7 +3,7 @@
 > **Persona updated in this module:** the pre-work below records my M2 persona (Frontline Driver). After reconciling it with the M3 data, the persona is now the **Fleet Coordinator** (see Step 3). Current moment of misery: compliance logging takes 14.6 min vs a 3-min benchmark, so half of coordinators abandon it in RouteLogic.
 
 ## Pre-work · Hypothesis check
-- **Role , who you are solving for (from M2):** Frontline Driver
+- **Role , who you are solving for (from M2):** Frontline Driver (my M2 persona; updated to the Fleet Coordinator in Step 3 after reconciling with the M3 data)
 - **Goal , what this user is ultimately trying to achieve:** Finish the route quickly, logging each delivery in seconds and without backtracking.
 - **Friction / moment of misery , the specific pain blocking their goal:** Marking a stop delivered takes 3 taps across 3 screens at the doorstep (UXR-01, BUG-2055). Mid-route the app can crash and lose the remaining stops (UXR-03, BUG-2031), or go blank offline (UXR-06, BUG-2050). The moment of misery is when the driver gives up on the app and texts the dispatcher, calls the office, or uses a paper manifest. 5 of 7 drivers in the focus group already carry one (UXR-12).
 - **Current workaround , the external tool or manual process they rely on (M2):** Text, Paper manifest, phone call

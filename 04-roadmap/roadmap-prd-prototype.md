@@ -84,9 +84,9 @@ Across the whole roadmap (Now + Next + Later, 9 rows): 6 Core / 1 Adjacent / 2 E
 
 **Press release.**
 
-> *RouteLogic cuts compliance logging from 14.6 minutes to under 6.* Today, Fleet Coordinators spend nearly 5× the benchmark time on compliance checks, re-entering vehicle, driver and route details RouteLogic already has. Only 48% finish in-app; the rest move to spreadsheets and messages, outside the product's compliance controls, and lose 31 minutes a day to workarounds.
->
-> The One-Click Compliance Checklist pre-fills every check from today's dispatch and driver-app data. Coordinators see where each value came from, fix only what's flagged, and confirm the whole set at once. Anything missing, stale or out of policy is left blank and blocks submission until a person resolves it, so faster never means less accurate. It launches first with our largest account's coordinators.
+*RouteLogic cuts compliance logging from 14.6 minutes to under 6.* Today, Fleet Coordinators spend nearly 5× the benchmark time on compliance checks, re-entering vehicle, driver and route details RouteLogic already has. Only 48% finish in-app; the rest move to spreadsheets and messages, outside the product's compliance controls, and lose 31 minutes a day to workarounds.
+
+The One-Click Compliance Checklist pre-fills every check from today's dispatch and driver-app data. Coordinators see where each value came from, fix only what's flagged, and confirm the whole set at once. Anything missing, stale or out of policy is left blank and blocks submission until a person resolves it, so faster never means less accurate. It launches first with our largest account's coordinators.
 
 **Success metrics**
 - **Primary:** in-app compliance completion rate among pilot coordinators, from 48% to 70% (scale at 65% or more). Supporting: median compliance step time from 14.6 to 6 min or less.
