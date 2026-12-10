@@ -1,5 +1,7 @@
 # AI Synthesis, Product Health & Insights Summary (Module 2)
 
+> **Persona updated in M3:** this synthesis was written for the Frontline Driver. The current persona is the **Fleet Coordinator**, whose moment of misery is compliance logging (14.6 min vs a 3-min benchmark, only 48% completed in-app). Finding 2 below (drivers and dispatchers see different realities, BUG-2072, BUG-2044) is the M2 evidence that carries over to the coordinator. See [`competitive-and-journey.md`](competitive-and-journey.md) for the current persona.
+
 ## Responses
 - **Moment of misery / red flag #1 (e.g., “user gave up after 3 tries”):** Core actions are slow and hard to find (Marking a delivery takes 3 taps across 3 screens)
 - **Moment of misery / red flag #2:** Unreliable - Drivers can’t rely on the app mid-route
