@@ -1,5 +1,7 @@
 # Hypothesis & Success Metrics (Module 3)
 
+> **Persona updated in this module:** the pre-work below records my M2 persona (Frontline Driver). After reconciling it with the M3 data, the persona is now the **Fleet Coordinator** (see Step 3). Current moment of misery: compliance logging takes 14.6 min vs a 3-min benchmark, so half of coordinators abandon it in RouteLogic.
+
 ## Pre-work · Hypothesis check
 - **Role , who you are solving for (from M2):** Frontline Driver
 - **Goal , what this user is ultimately trying to achieve:** Finish the route quickly, logging each delivery in seconds and without backtracking.

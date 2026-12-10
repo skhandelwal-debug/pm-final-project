@@ -11,13 +11,13 @@ This is a **template repo**. Click **Use this template → Create a new reposito
 | # | Deliverable | Module | Status | File |
 |---|---|---|---|---|
 | 1 | **Strategic Discovery Map** (groundwork) | M1 | ☑ | `01-product-thinking/strategic-map.md` |
-| 1 | **Problem Hook & Value Proposition** (+ hypothesis) | M1 | ☐ | `01-product-thinking/problem-hook.md` |
-| 2 | **AI Synthesis**, Product Health & Insights Summary | M2 | ☐ | `02-discovery/ai-synthesis.md` |
-| 2 | **Competitive Analysis & Journey Map** | M2 | ☐ | `02-discovery/competitive-and-journey.md` |
-| 3 | **Hypothesis & Success Metrics** | M3 | ☐ | `03-analytics/hypothesis-and-metrics.md` |
-| 4 | **Roadmap, PRD & Prototype** | M4 | ☐ | `04-roadmap/roadmap-prd-prototype.md` |
+| 1 | **Problem Hook & Value Proposition** (+ hypothesis) | M1 | ☑ | `01-product-thinking/problem-hook.md` |
+| 2 | **AI Synthesis**, Product Health & Insights Summary | M2 | ☑ | `02-discovery/ai-synthesis.md` |
+| 2 | **Competitive Analysis & Journey Map** | M2 | ☑ | `02-discovery/competitive-and-journey.md` |
+| 3 | **Hypothesis & Success Metrics** | M3 | ☑ | `03-analytics/hypothesis-and-metrics.md` |
+| 4 | **Roadmap, PRD & Prototype** | M4 | ☑ | `04-roadmap/roadmap-prd-prototype.md` |
 | 4 | **PRD & Prototype Sprint** | M4 | ☐ | `04-roadmap/prd-and-prototype.md` |
-| 5 | **Experimentation Plan** | M5 | ☐ | `05-experimentation/experimentation-plan.md` |
+| 5 | **Experimentation Plan** | M5 | ☑ | `05-experimentation/experimentation-plan.md` |
 | 6 | **GTM Strategy & Success Dashboard** | M6 | ☐ | `06-launch/gtm-and-dashboard.md` |
 | 6 | **Individual Insights** (reflection) | M6 | ☐ | Filled in on the Final Project Deliverables Builder |
 | ★ | **Final Project Presentation** (the deck you submit) | M6 | ☐ | Downloaded from the builder and submitted with your repo link |
@@ -26,7 +26,9 @@ This is a **template repo**. Click **Use this template → Create a new reposito
 
 _What is your product concept, who is it for, and what's the single bet you're making?_
 
-___
+**RouteLogic Velocity** for **Fleet Coordinators**: half of them abandon a 14.6-minute compliance step for spreadsheets and WhatsApp, so we're betting that pre-filling compliance checks from same-day dispatch data and confirming them in one action (the One-Click Compliance Checklist) will lift in-app compliance completion from 48% to 70% without lowering compliance data accuracy.
+
+_Persona note: M2 research started with the Frontline Driver; the M3 data moved the persona to the Fleet Coordinator. Driver pain is treated as the downstream effect._
 
 ## How to submit
 
@@ -43,11 +45,14 @@ pm-final-project/
 │   └── problem-hook.md                    ← M1 lab 2: problem hook + value prop ★ Deliverable 1
 ├── 02-discovery/
 │   ├── ai-synthesis.md                    ← M2 lab 1: product health & insights summary
-│   └── competitive-and-journey.md         ← M2 lab 2: workaround + journey map ★ Deliverable 2
+│   ├── competitive-and-journey.md         ← M2 lab 2: workaround + journey map ★ Deliverable 2
+│   └── journey-map.md                     ← M2 lab 2: journey map artifact
 ├── 03-analytics/
 │   └── hypothesis-and-metrics.md          ← M3: hypothesis + success metrics ★ Deliverable 3
 ├── 04-roadmap/
 │   ├── roadmap-prd-prototype.md           ← M4 lab 1: roadmap + prioritization ★ Deliverable 4
+│   ├── roadmap.html                       ← M4 lab 1: clickable Now/Next/Later roadmap
+│   ├── prototype.html                     ← M4 lab 2: clickable prototype
 │   └── prd-and-prototype.md               ← M4 lab 2: PRD + prototype
 ├── 05-experimentation/
 │   └── experimentation-plan.md            ← M5: experimentation plan          ★ Deliverable 5

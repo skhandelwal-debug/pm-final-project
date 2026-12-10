@@ -3,6 +3,8 @@
 > **Module 2 · Lab 2.** Journey map artifact referenced from [`competitive-and-journey.md`](competitive-and-journey.md).
 > Builds on [`ai-synthesis.md`](ai-synthesis.md) and the Module 1 [`problem-hook.md`](../01-product-thinking/problem-hook.md).
 
+> **Persona updated in M3:** the current persona is the **Fleet Coordinator** (see [`competitive-and-journey.md`](competitive-and-journey.md)). This map is kept as the **downstream driver view**: it shows what drivers gain once coordinators run dispatch and compliance inside RouteLogic instead of WhatsApp.
+
 **Persona:** Frontline Driver
 **Goal:** Finish the route quickly, logging each delivery in seconds and without backtracking.
 **Strategy:** Reclaim operational simplicity by stripping away legacy noise and ensuring the tool is the fastest for everyday work.
